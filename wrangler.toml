@@ -4,7 +4,7 @@ compatibility_date = "2026-12-01"
 
 [[kv_namespaces]]
 binding = "BOT"
-id = "GANTI_DENGAN_NAMESPACE_ID_32_KARAKTER"
+id = "0658c97fbaef4841810e917bf17c8391"
 
 [vars]
 LIVE = "false"
