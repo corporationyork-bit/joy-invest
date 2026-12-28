@@ -1,165 +1,383 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dasbor Bot Indodax</title>
-<style>
-  *{box-sizing:border-box}
-  body{margin:0;background:#0b1220;color:#e2e8f0;font-family:system-ui,sans-serif;padding:14px}
-  .wrap{max-width:560px;margin:auto;display:grid;gap:14px}
-  .card{background:#111a2e;border:1px solid #1f2b45;border-radius:18px;padding:18px}
-  h1{margin:0;font-size:22px}
-  h3{margin:0 0 12px;font-size:16px}
-  small{color:#94a3b8}
-  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
-  .badge{font-size:11px;padding:4px 10px;border-radius:6px;font-weight:700;background:#1f2b45;color:#94a3b8}
-  .sim{background:#065f46;color:#fff}
-  .live{background:#b91c1c;color:#fff}
-  .kunci{background:#b45309;color:#fff}
-  .big{font-size:28px;font-weight:800;font-family:monospace}
-  .hijau{color:#10b981}
-  .merah{color:#ef4444}
-  input{width:100%;background:#0b1220;color:#e2e8f0;border:1px solid #1f2b45;border-radius:10px;padding:11px;font-size:14px;margin-bottom:8px}
-  button{border:0;color:#fff;padding:11px 14px;border-radius:10px;font-weight:700;cursor:pointer;background:#2563eb;margin-right:6px}
-  button.abu{background:#1f2b45;color:#cbd5e1}
-  button.merah-btn{background:#b91c1c}
-  .kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1f2b45;font-size:14px}
-  .kv:last-child{border-bottom:0}
-  #log{font-family:monospace;font-size:12px;color:#94a3b8;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word}
-  #err{color:#fca5a5;font-size:13px;margin-bottom:8px;word-break:break-word}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bot Indodax — JOY INVEST</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121a33;
+      --line: #23305c;
+      --text: #eef2ff;
+      --muted: #9aa7d1;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #0b1226;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    button {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 0;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn-blue { background: var(--blue); }
+    .btn-green { background: var(--green); }
+    .btn-red { background: var(--red); }
+    .btn-amber { background: var(--amber); }
+    .btn-ghost { background: #1e2a4f; color: var(--text); }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #1d2b53;
+    }
+    .badge.live { background: #14532d; color: #86efac; }
+    .badge.sim { background: #1e3a8a; color: #93c5fd; }
+    .badge.closed { background: #78350f; color: #fde68a; }
+    .grid-kv { display: grid; gap: 8px; margin-top: 8px; }
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      font-size: 14px;
+    }
+    .kv:last-child { border-bottom: 0; }
+    canvas {
+      width: 100%;
+      height: 240px;
+      background: #090e1c;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      display: block;
+    }
+    .toast {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #162347;
+      font-size: 13px;
+    }
+    .toast.show { display: block; }
+    .log-list { display: grid; gap: 6px; max-height: 260px; overflow: auto; }
+    .log-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #0b1226;
+      border-left: 4px solid var(--blue);
+      font-size: 12px;
+    }
+    .log-item.buy { border-left-color: var(--green); }
+    .log-item.sell { border-left-color: var(--red); }
+    .log-item.close, .log-item.warn { border-left-color: var(--amber); }
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
 </head>
 <body>
-<div class="wrap">
+  <div class="wrap">
+    <div id="toast" class="toast"></div>
 
-  <div class="card">
-    <div class="row">
-      <div>
-        <h1>Bot Indodax</h1>
-        <small id="judul">Belum terhubung</small>
+    <div class="card">
+      <div class="between">
+        <div>
+          <h2 style="margin:0 0 4px;">Bot Indodax</h2>
+          <div id="connText" class="muted">Menghubungkan...</div>
+        </div>
+        <div class="row">
+          <span id="modeBadge" class="badge sim">SIMULASI</span>
+          <span id="marketBadge" class="badge">OPEN</span>
+        </div>
       </div>
-      <span class="badge" id="mode">-</span>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px;">Sambungkan ke Worker</div>
+      <input id="workerUrl" placeholder="https://joy-invest.joykaryamandiri.workers.dev" />
+      <input id="workerPass" type="password" placeholder="BOT_PASSWORD" />
+      <div class="row">
+        <button class="btn-blue" onclick="saveAndLoad()">Simpan & Muat</button>
+        <button class="btn-ghost" onclick="clearSaved()">Hapus data tersimpan</button>
+        <label class="muted" style="margin-left:auto;">
+          <input id="autoPoll" type="checkbox" checked style="width:auto;margin:0 4px 0 0;" onchange="togglePoll()" />
+          Auto 15s
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="between" style="margin-bottom:8px;">
+        <div>
+          <div class="muted">HARGA TERAKHIR</div>
+          <div id="lastPrice" style="font-size:26px;font-weight:800;">-</div>
+        </div>
+        <div class="row muted">
+          <span>● BUY</span>
+          <span>● SELL</span>
+          <span>● CLOSE</span>
+        </div>
+      </div>
+      <canvas id="chart" width="680" height="240"></canvas>
+      <div class="grid-kv">
+        <div class="kv"><span>Posisi</span><strong id="position">-</strong></div>
+        <div class="kv"><span>Untung/rugi simulasi</span><strong id="simPnl">-</strong></div>
+        <div class="kv"><span>Untung/rugi asli</span><strong id="livePnl">-</strong></div>
+        <div class="kv"><span>Cek terakhir</span><strong id="updatedAt">-</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px;">Kontrol Market</div>
+      <div class="row">
+        <button class="btn-blue" onclick="apiPost('/tick')">Jalankan Tick</button>
+        <button class="btn-green" onclick="apiPost('/open')">Buka Market</button>
+        <button class="btn-amber" onclick="apiPost('/close')">Close Market</button>
+        <button class="btn-red" onclick="apiPost('/reset')">Reset KV</button>
+        <button class="btn-ghost" onclick="requestNotifPermission()">Aktifkan Notif</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px;">Log Market</div>
+      <div id="errorBox" class="muted" style="color:#fca5a5;margin-bottom:6px;"></div>
+      <div id="logList" class="log-list">
+        <div class="muted">Belum ada aktivitas.</div>
+      </div>
     </div>
   </div>
 
-  <div class="card" id="kartuLogin">
-    <h3>Sambungkan ke Worker</h3>
-    <input id="url" placeholder="URL Worker, mis. https://bot-indodax.akun.workers.dev">
-    <input id="pass" type="password" placeholder="Password">
-    <button onclick="simpan()">Simpan &amp; Muat</button>
-    <button class="abu" onclick="keluar()">Hapus data tersimpan</button>
-  </div>
+  <script>
+    const LS_URL = "joy_invest_url";
+    const LS_PASS = "joy_invest_pass";
+    let pollTimer = null;
+    let lastNotifId = null;
 
-  <div class="card">
-    <small>HARGA TERAKHIR</small>
-    <div class="big" id="harga">-</div>
-    <div class="kv"><span>Posisi</span><b id="posisi">-</b></div>
-    <div class="kv"><span>Untung/rugi simulasi</span><b id="pnlSim">-</b></div>
-    <div class="kv"><span>Untung/rugi asli</span><b id="pnlAsli">-</b></div>
-    <div class="kv"><span>Cek terakhir</span><b id="cek">-</b></div>
-  </div>
+    function normalizeUrl(raw) {
+      let u = (raw || "").trim();
+      if (!u) return "";
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      return u.replace(/\/+$/, "");
+    }
 
-  <div class="card">
-    <h3>Kontrol</h3>
-    <button onclick="muat()">Refresh</button>
-    <button class="merah-btn" onclick="buka()">Buka kunci</button>
-    <div style="margin-top:10px"><small id="info"></small></div>
-  </div>
+    function headers() {
+      const p = document.getElementById("workerPass").value.trim();
+      const h = { "Content-Type": "application/json" };
+      if (p) h["X-Bot-Password"] = p;
+      return h;
+    }
 
-  <div class="card">
-    <h3>Log Bot</h3>
-    <div id="err"></div>
-    <div id="log">Belum ada aktivitas.</div>
-  </div>
+    function showToast(title, body) {
+      const el = document.getElementById("toast");
+      el.innerHTML = `<strong>${title}</strong> — ${body}`;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 5000);
+    }
 
-</div>
+    function requestNotifPermission() {
+      if ("Notification" in window) {
+        Notification.requestPermission().then((perm) => {
+          showToast("Notifikasi", "Status izin: " + perm);
+        });
+      }
+    }
 
-<script>
-const $ = id => document.getElementById(id);
+    function notifyIfNew(notif) {
+      if (!notif || !notif.id || notif.id === lastNotifId) return;
+      lastNotifId = notif.id;
+      showToast(notif.title, notif.body);
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(notif.title, { body: notif.body });
+      }
+    }
 
-$("url").value = localStorage.getItem("bot_url") || "";
-$("pass").value = sessionStorage.getItem("bot_pass") || "";
+    function drawChart(history = [], trades = []) {
+      const canvas = document.getElementById("chart");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
 
-function simpan() {
-  localStorage.setItem("bot_url", $("url").value.trim().replace(/\/$/, ""));
-  sessionStorage.setItem("bot_pass", $("pass").value);
-  muat();
-}
+      const prices = history.map((p) => Number(p.price)).filter((n) => Number.isFinite(n) && n > 0);
+      if (prices.length < 2) {
+        ctx.fillStyle = "#9aa7d1";
+        ctx.font = "14px sans-serif";
+        ctx.fillText("Menunggu minimal 2 data tick untuk grafik...", 20, h / 2);
+        return;
+      }
 
-function keluar() {
-  localStorage.removeItem("bot_url");
-  sessionStorage.removeItem("bot_pass");
-  $("url").value = "";
-  $("pass").value = "";
-  $("kartuLogin").style.display = "block";
-  $("err").textContent = "Data tersimpan dihapus.";
-}
+      const pad = 24;
+      const minP = Math.min(...prices);
+      const maxP = Math.max(...prices);
+      const span = maxP - minP || 1;
 
-async function panggil(query = "") {
-  const url = ($("url").value || "").trim().replace(/\/$/, "");
-  if (!url) throw new Error("Isi URL Worker dulu");
-  const r = await fetch(url + "/" + query, {
-    headers: { Authorization: "Bearer " + $("pass").value }
-  });
-  if (r.status === 401) throw new Error("Password salah");
-  if (!r.ok) throw new Error("Gagal, kode " + r.status);
-  return r.text();
-}
+      const xAt = (i) => pad + (i / (prices.length - 1)) * (w - pad * 2);
+      const yAt = (p) => h - pad - ((p - minP) / span) * (h - pad * 2);
 
-function warna(el, teks) {
-  const n = Number((teks.match(/-?\d+/g) || ["0"])[0]);
-  el.className = n < 0 ? "merah" : n > 0 ? "hijau" : "";
-}
+      // Garis harga
+      ctx.beginPath();
+      prices.forEach((p, i) => {
+        const x = xAt(i);
+        const y = yAt(p);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
 
-function tampil(teks) {
-  const baris = teks.split("\n");
-  const kepala = baris[0] || "";
-  const ambil = awalan => (baris.find(b => b.startsWith(awalan)) || "").slice(awalan.length).trim();
+      // Titik transaksi
+      const colorMap = { BUY: "#22c55e", SELL: "#ef4444", CLOSE: "#f59e0b" };
+      history.forEach((pt, i) => {
+        if (pt.action === "BUY" || pt.action === "SELL" || pt.action === "CLOSE") {
+          const x = xAt(i);
+          const y = yAt(Number(pt.price));
+          ctx.beginPath();
+          ctx.arc(x, y, 6, 0, Math.PI * 2);
+          ctx.fillStyle = colorMap[pt.action] || "#fff";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#090e1c";
+          ctx.stroke();
+        }
+      });
+    }
 
-  $("judul").textContent = kepala.split("|")[0].trim();
+    function render(data) {
+      const state = data.state || {};
+      document.getElementById("errorBox").textContent = "";
+      document.getElementById("connText").textContent = `Terhubung • Pair: ${(state.pair || "-").toUpperCase()} • Ticks: ${state.ticks ?? 0}`;
 
-  const m = $("mode");
-  if (kepala.includes("TERKUNCI")) { m.textContent = "TERKUNCI"; m.className = "badge kunci"; }
-  else if (kepala.includes("UANG ASLI")) { m.textContent = "UANG ASLI"; m.className = "badge live"; }
-  else { m.textContent = "SIMULASI"; m.className = "badge sim"; }
+      const modeBadge = document.getElementById("modeBadge");
+      modeBadge.textContent = data.live ? "LIVE" : "SIMULASI";
+      modeBadge.className = "badge " + (data.live ? "live" : "sim");
 
-  $("harga").textContent = ambil("Harga:") || "-";
-  $("posisi").textContent = ambil("Posisi:") || "-";
-  $("cek").textContent = ambil("Cek terakhir:") || "-";
+      const marketBadge = document.getElementById("marketBadge");
+      const closed = Boolean(data.marketClosed ?? state.marketClosed);
+      marketBadge.textContent = closed ? "CLOSED" : "OPEN";
+      marketBadge.className = "badge " + (closed ? "closed" : "");
 
-  const untung = ambil("Untung/rugi simulasi:");
-  const mSim = untung.match(/simulasi:\s*Rp(-?\d+)/) || untung.match(/^Rp(-?\d+)/);
-  const mAsli = untung.match(/asli:\s*Rp(-?\d+)/);
-  $("pnlSim").textContent = mSim ? "Rp" + mSim[1] : "-";
-  $("pnlAsli").textContent = mAsli ? "Rp" + mAsli[1] : "-";
-  warna($("pnlSim"), mSim ? mSim[1] : "0");
-  warna($("pnlAsli"), mAsli ? mAsli[1] : "0");
+      const price = Number(data.lastPrice ?? state.lastPrice ?? 0);
+      document.getElementById("lastPrice").textContent = price ? price.toLocaleString("id-ID") : "-";
+      document.getElementById("position").textContent = Number(state.position ?? 0).toFixed(6);
 
-  const masalah = ambil("Masalah:");
-  $("err").textContent = masalah ? "Masalah: " + masalah : "";
+      const simPnl = Number(data.simPnl ?? state.pnl ?? 0);
+      document.getElementById("simPnl").textContent = simPnl.toLocaleString("id-ID");
+      document.getElementById("livePnl").textContent = data.livePnl == null ? "-" : Number(data.livePnl).toLocaleString("id-ID");
+      document.getElementById("updatedAt").textContent = data.updatedAt || state.updatedAt || "-";
 
-  const idx = baris.findIndex(b => b.trim() === "");
-  const log = idx >= 0 ? baris.slice(idx + 1).filter(Boolean) : [];
-  $("log").textContent = log.length ? log.join("\n") : "Belum ada aktivitas.";
+      drawChart(data.history || state.history || [], data.trades || state.trades || []);
+      notifyIfNew(data.notification || state.lastNotification);
 
-  $("info").textContent = "Diperbarui: " + new Date().toLocaleTimeString("id-ID");
-  $("kartuLogin").style.display = "none";
-}
+      const logs = data.logs || state.logs || [];
+      const logList = document.getElementById("logList");
+      if (!logs.length) {
+        logList.innerHTML = `<div class="muted">Belum ada aktivitas.</div>`;
+      } else {
+        logList.innerHTML = logs
+          .map(
+            (l) => `<div class="log-item ${l.level || "info"}">
+              <div class="between"><strong>${l.type}</strong><span class="muted">${(l.time || "").replace("T", " ").slice(0, 19)}</span></div>
+              <div>${l.message}</div>
+            </div>`
+          )
+          .join("");
+      }
+    }
 
-async function muat() {
-  try { tampil(await panggil()); }
-  catch (e) { $("err").textContent = "Error: " + e.message; $("kartuLogin").style.display = "block"; }
-}
+    async function fetchStatus() {
+      const url = normalizeUrl(document.getElementById("workerUrl").value);
+      if (!url) return;
+      try {
+        const res = await fetch(`${url}/status`, { headers: headers() });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        render(data);
+      } catch (err) {
+        document.getElementById("connText").textContent = "Terputus (auto-retry aktif)";
+        document.getElementById("errorBox").textContent = "Error: " + err.message;
+      }
+    }
 
-async function buka() {
-  if (!confirm("Buka kunci bot? Pastikan sudah cek saldo dan order di Indodax.")) return;
-  try { tampil(await panggil("?buka=1")); }
-  catch (e) { $("err").textContent = "Error: " + e.message; }
-}
+    async function apiPost(path) {
+      const url = normalizeUrl(document.getElementById("workerUrl").value);
+      if (!url) return;
+      try {
+        const res = await fetch(`${url}${path}`, { method: "POST", headers: headers() });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        render(data);
+      } catch (err) {
+        document.getElementById("errorBox").textContent = "Error: " + err.message;
+      }
+    }
 
-if ($("url").value && $("pass").value) muat();
-setInterval(() => { if ($("url").value && $("pass").value) muat(); }, 30000);
-</script>
+    function saveAndLoad() {
+      const url = normalizeUrl(document.getElementById("workerUrl").value);
+      const pass = document.getElementById("workerPass").value.trim();
+      document.getElementById("workerUrl").value = url;
+      localStorage.setItem(LS_URL, url);
+      localStorage.setItem(LS_PASS, pass);
+      fetchStatus();
+    }
+
+    function clearSaved() {
+      localStorage.removeItem(LS_URL);
+      localStorage.removeItem(LS_PASS);
+      document.getElementById("workerUrl").value = "";
+      document.getElementById("workerPass").value = "";
+    }
+
+    function togglePoll() {
+      clearInterval(pollTimer);
+      if (document.getElementById("autoPoll").checked) {
+        pollTimer = setInterval(fetchStatus, 15000);
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) fetchStatus();
+    });
+
+    (function init() {
+      const savedUrl = localStorage.getItem(LS_URL) || "https://joy-invest.joykaryamandiri.workers.dev";
+      const savedPass = localStorage.getItem(LS_PASS) || "";
+      document.getElementById("workerUrl").value = savedUrl;
+      document.getElementById("workerPass").value = savedPass;
+      togglePoll();
+      fetchStatus();
+    })();
+  </script>
 </body>
 </html>
