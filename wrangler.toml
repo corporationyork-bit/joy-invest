@@ -1,9 +1,6 @@
 name = "joy-invest"
-main = "src/index.js"
-compatibility_date = "2024-11-01"
-
-[triggers]
-crons = ["*/2 * * * *"]
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
 
 [[kv_namespaces]]
 binding = "BOT"
@@ -13,3 +10,6 @@ id = "GANTI_DENGAN_NAMESPACE_ID_32_KARAKTER"
 LIVE = "false"
 PAIR = "btcidr"
 MODAL = "100000"
+
+[triggers]
+crons = ["*/5 * * * *"]
