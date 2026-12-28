@@ -1,33 +1,12 @@
-export interface Env {
-  BOT: KVNamespace;
-  LIVE: string;
-  PAIR: string;
-  MODAL: string;
-  API_KEY?: string;
-  API_SECRET?: string;
-}
-
-interface BotState {
-  pair: string;
-  modal: number;
-  cash: number;
-  position: number;
-  avgEntry: number;
-  lastPrice: number;
-  lastAction: "HOLD" | "BUY" | "SELL";
-  updatedAt: string;
-  ticks: number;
-}
-
 const STATE_KEY = "bot:state";
 
-function parseModal(raw: string): number {
+function parseModal(raw) {
   const n = Number(raw);
   return Number.isFinite(n) && n > 0 ? n : 100000;
 }
 
-async function loadState(env: Env): Promise<BotState> {
-  const saved = await env.BOT.get<BotState>(STATE_KEY, "json");
+async function loadState(env) {
+  const saved = await env.BOT.get(STATE_KEY, "json");
   const modal = parseModal(env.MODAL);
 
   if (saved) {
@@ -51,11 +30,12 @@ async function loadState(env: Env): Promise<BotState> {
   };
 }
 
-async function fetchPrice(pair: string): Promise<number> {
+async function fetchPrice(pair) {
   // Ganti endpoint ini sesuai exchange/sumber harga yang kamu pakai.
-  const normalized = pair.toUpperCase();
+  const normalized = String(pair || "btcidr").toUpperCase();
+  const symbol = normalized.replace("IDR", "USDT");
   const url = `https://api.binance.com/api/v3/ticker/price?symbol=${encodeURIComponent(
-    normalized.replace("IDR", "USDT")
+    symbol
   )}`;
 
   const res = await fetch(url);
@@ -63,7 +43,7 @@ async function fetchPrice(pair: string): Promise<number> {
     throw new Error(`Gagal ambil harga (${res.status})`);
   }
 
-  const data = (await res.json()) as { price?: string };
+  const data = await res.json();
   const price = Number(data.price);
   if (!Number.isFinite(price) || price <= 0) {
     throw new Error("Harga tidak valid");
@@ -71,24 +51,19 @@ async function fetchPrice(pair: string): Promise<number> {
   return price;
 }
 
-async function executeLiveOrder(
-  _env: Env,
-  _side: "BUY" | "SELL",
-  _pair: string,
-  _amount: number
-): Promise<void> {
-  // Tambahkan signed request ke exchange di sini saat LIVE = "true".
+async function executeLiveOrder(_env, _side, _pair, _amount) {
+  // Tambahkan signed request ke exchange di sini saat LIVE === "true".
   throw new Error("Order LIVE belum diimplementasikan");
 }
 
-async function runTick(env: Env): Promise<BotState> {
+async function runTick(env) {
   const state = await loadState(env);
   const price = await fetchPrice(state.pair);
   const isLive = env.LIVE === "true";
 
-  let action: BotState["lastAction"] = "HOLD";
+  let action = "HOLD";
 
-  // Contoh placeholder logika: beli 10% cash jika belum ada posisi, jual jika naik 2%.
+  // Contoh logika: beli 10% cash jika belum ada posisi, jual jika naik 2%.
   if (state.position === 0 && state.cash > 0) {
     const spend = state.cash * 0.1;
     if (isLive) {
@@ -119,7 +94,7 @@ async function runTick(env: Env): Promise<BotState> {
 }
 
 export default {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.pathname === "/status") {
@@ -149,7 +124,7 @@ export default {
     });
   },
 
-  async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
+  async scheduled(_event, env, ctx) {
     ctx.waitUntil(runTick(env));
   },
 };
