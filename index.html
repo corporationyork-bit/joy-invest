@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joy Invest</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0b1220;color:#e2e8f0;font-family:system-ui,sans-serif;padding:14px}
+  .wrap{max-width:560px;margin:auto;display:grid;gap:14px}
+  .card{background:#111a2e;border:1px solid #1f2b45;border-radius:18px;padding:18px}
+  h1{margin:0;font-size:22px} h3{margin:0 0 12px;font-size:16px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+  .badge{font-size:11px;padding:4px 10px;border-radius:6px;font-weight:700}
+  .demo{background:#065f46}.real{background:#b91c1c}.off{background:#1f2b45;color:#94a3b8}.on{background:#047857}
+  .big{font-size:30px;font-weight:800;font-family:monospace}
+  .hijau{color:#10b981}.merah{color:#ef4444}
+  .bar{height:10px;background:#1f2b45;border-radius:99px;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;background:#10b981;width:0;transition:width .4s}
+  button{border:0;color:#fff;padding:11px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+  .buy{background:#047857}.sell{background:#be123c}.abu{background:#1f2b45;color:#cbd5e1}.bahaya{background:#7f1d1d}
+  select{background:#0b1220;color:#e2e8f0;border:1px solid #1f2b45;border-radius:8px;padding:10px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{padding:8px 4px;text-align:left;border-bottom:1px solid #1f2b45}
+  #log{font-family:monospace;font-size:12px;color:#94a3b8;max-height:200px;overflow:auto;white-space:pre-wrap}
+  #err{color:#fca5a5;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card">
+    <div class="row">
+      <div><h1>JOY INVEST</h1><small style="color:#94a3b8">Eksekusi 0,01 lot via MT5</small></div>
+      <div>
+        <span class="badge off" id="mode">-</span>
+        <span class="badge off" id="auto">AUTO: OFF</span>
+      </div>
+    </div>
+    <div style="margin-top:14px" class="row">
+      <button class="buy" onclick="autoSet(1)">Aktifkan Auto</button>
+      <button class="abu" onclick="autoSet(0)">Matikan Auto</button>
+      <button class="abu" onclick="muat('/refresh')">Refresh</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <small style="color:#94a3b8">EQUITY</small>
+    <div class="big" id="equity">-</div>
+    <small>Saldo: <b id="saldo">-</b> • PnL hari ini: <b id="pnl">-</b></small>
+    <div class="row" style="margin-top:14px"><small style="color:#94a3b8">TARGET HARIAN ($<span id="tgt">-</span>)</small><b class="hijau" id="pct">0%</b></div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+
+  <div class="card">
+    <h3>Order Manual</h3>
+    <div class="row">
+      <select id="sym"></select>
+      <button class="buy" onclick="order('BUY')">BUY 0.01</button>
+      <button class="sell" onclick="order('SELL')">SELL 0.01</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row"><h3>Posisi Terbuka</h3><button class="bahaya" onclick="tutupSemua()">CLOSE SEMUA</button></div>
+    <table><thead><tr><th>Simbol</th><th>Tipe</th><th>Masuk</th><th>Profit</th><th></th></tr></thead>
+    <tbody id="pos"><tr><td colspan="5">Tidak ada posisi.</td></tr></tbody></table>
+  </div>
+
+  <div class="card"><h3>Log Agen</h3><div id="err"></div><div id="log">Belum ada aktivitas.</div></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let API = localStorage.getItem("api_url") || "";
+if (!API) { API = (prompt("URL Worker (mis. https://joy-invest-engine.akun.workers.dev)") || "").replace(/\/$/, ""); localStorage.setItem("api_url", API); }
+let KEY = sessionStorage.getItem("api_key") || "";
+if (!KEY) { KEY = prompt("Password") || ""; sessionStorage.setItem("api_key", KEY); }
+
+async function muat(path = "/status") {
+  try {
+    const r = await fetch(API + path, { headers: { Authorization: "Bearer " + KEY } });
+    if (r.status === 401) { sessionStorage.removeItem("api_key"); $("err").textContent = "Password salah. Muat ulang halaman."; return; }
+    tampil(await r.json());
+  } catch (e) { $("err").textContent = "Gagal terhubung: " + e.message; }
+}
+
+function tampil(d) {
+  const $m = $("mode"); $m.textContent = d.mode; $m.className = "badge " + (d.mode === "REAL" ? "real" : "demo");
+  $("auto").textContent = "AUTO: " + (d.auto ? "ON" : "OFF"); $("auto").className = "badge " + (d.auto ? "on" : "off");
+  const f = n => (n == null ? "-" : (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2));
+  $("equity").textContent = f(d.equity); $("saldo").textContent = f(d.saldo);
+  $("pnl").textContent = f(d.pnlHari); $("pnl").className = (d.pnlHari || 0) >= 0 ? "hijau" : "merah";
+  const tg = d.cfg?.target || 1; $("tgt").textContent = tg;
+  const p = Math.max(0, Math.min(100, (d.pnlHari || 0) / tg * 100)); $("pct").textContent = Math.round(p) + "%"; $("bar").style.width = p + "%";
+  if (!$("sym").options.length) (d.cfg?.symbols || []).forEach(s => $("sym").add(new Option(s, s)));
+  $("pos").innerHTML = (d.posisi?.length ? d.posisi : []).map(x => `<tr><td>${x.symbol}</td><td>${x.type.replace("POSITION_TYPE_", "")}</td><td>${x.masuk}</td>
+    <td class="${x.profit >= 0 ? "hijau" : "merah"}">${f(x.profit)}</td><td><button class="abu" onclick="tutup('${x.id}')">Close</button></td></tr>`).join("")
+    || '<tr><td colspan="5">Tidak ada posisi.</td></tr>';
+  $("log").textContent = d.log?.length ? d.log.join("\n") : "Belum ada aktivitas.";
+  $("err").textContent = d.error ? "Masalah: " + d.error : "";
+}
+
+const order = side => confirm(`${side} ${$("sym").value} 0.01 lot?`) && muat(`/order?symbol=${$("sym").value}&side=${side}`);
+const tutup = id => confirm("Tutup posisi " + id + "?") && muat("/close?id=" + encodeURIComponent(id));
+const tutupSemua = () => confirm("Tutup SEMUA posisi?") && muat("/closeall");
+const autoSet = on => muat("/auto?on=" + on);
+
+muat(); setInterval(() => muat(), 10000);
+</script>
+</body>
+</html>
