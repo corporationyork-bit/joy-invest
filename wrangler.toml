@@ -1,0 +1,13 @@
+name = "bot-indodax"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/2 * * * *"]
+
+[[kv_namespaces]]
+binding = "BOT"
+id = "ISI_ID_KV_ANDA"
+
+[vars]
+LIVE = "false"
