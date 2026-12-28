@@ -95,7 +95,7 @@ async function jalan(env) {
   s.busy = Date.now();
   await save(env, s);
   try {
-    if (s.stop) return;
+    if (s.stop) { s.busy = 0; await save(env, s); return; }   // PERBAIKAN: bersihkan penanda busy
     if (s.pos && s.pos.real !== live) {
       if (s.pos.real) throw new Error("Masih pegang koin asli. Jual manual di Indodax atau set LIVE=true lagi.");
       catat(s, "Posisi simulasi dibuang karena mode berubah");
