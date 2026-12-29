@@ -1,15 +1,10 @@
 name = "joy-invest"
 main = "src/index.js"
-compatibility_date = "2026-12-01"
+compatibility_date = "2026-04-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
 
 [[kv_namespaces]]
 binding = "BOT"
 id = "0658c97fbaef4841810e917bf17c8391"
-
-[vars]
-LIVE = "false"
-PAIR = "btcidr"
-MODAL = "100000"
-
-[triggers]
-crons = ["*/5 * * * *"]
