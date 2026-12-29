@@ -369,12 +369,19 @@ export default {
       return jsonResponse(request, buildStatusPayload(env, state));
     }
 
-    if ((path === "/tick" || path === "/run" || path === "/api/tick") && (request.method === "POST" || request.method === "GET")) {
+    if (
+      (path === "/tick" || path === "/run" || path === "/api/tick") &&
+      (request.method === "POST" || request.method === "GET")
+    ) {
       try {
         const state = await runTick(env);
         return jsonResponse(request, buildStatusPayload(env, state));
       } catch (err) {
-        return jsonResponse(request, { ok: false, error: err instanceof Error ? err.message : "Unknown error" }, 500);
+        return jsonResponse(
+          request,
+          { ok: false, error: err instanceof Error ? err.message : "Unknown error" },
+          500
+        );
       }
     }
 
@@ -383,7 +390,11 @@ export default {
         const state = await closeMarket(env);
         return jsonResponse(request, buildStatusPayload(env, state));
       } catch (err) {
-        return jsonResponse(request, { ok: false, error: err instanceof Error ? err.message : "Unknown error" }, 500);
+        return jsonResponse(
+          request,
+          { ok: false, error: err instanceof Error ? err.message : "Unknown error" },
+          500
+        );
       }
     }
 
